@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Eco-Buddy 🌱 | Trashformers</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: linear-gradient(180deg, #f2fff5, #ffffff);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .chat-wrapper {
+      max-width: 900px;
+      width: 100%;
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+      border: 1px solid #dfeee2;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .chat-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid #e7f3ea;
+      background: linear-gradient(90deg, #e8ffe8, #f4fff7);
+    }
+
+    .chat-header h1 {
+      font-size: 1.4rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chat-header p {
+      margin-top: 4px;
+      font-size: 0.9rem;
+      color: #4c5c4f;
+    }
+
+    .tagline {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 8px;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      background: #f3fff6;
+      border: 1px solid #d1f0d9;
+      color: #297a3a;
+    }
+
+    .quick-questions {
+      padding: 10px 16px;
+      border-bottom: 1px solid #f0f5f1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .quick-btn {
+      border-radius: 9999px;
+      border: 1px solid #d4ebd8;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      background: #f4fff8;
+      cursor: pointer;
+      transition: background 0.1s ease, transform 0.05s ease;
+    }
+
+    .quick-btn:hover {
+      background: #e7f9ee;
+      transform: translateY(-1px);
+    }
+
+    .chat-window {
+      flex: 1;
+      padding: 14px;
+      overflow-y: auto;
+      background: radial-gradient(circle at top left, #f9fff9 0, #ffffff 40%, #f8fffb 100%);
+    }
+
+    .msg-row {
+      display: flex;
+      margin-bottom: 10px;
+    }
+
+    .msg-row.user {
+      justify-content: flex-end;
+    }
+
+    .msg-row.ai {
+      justify-content: flex-start;
+    }
+
+    .bubble {
+      max-width: 78%;
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 0.95rem;
+      line-height: 1.4;
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.04);
+    }
+
+    .user .bubble {
+      background: linear-gradient(135deg, #cef1d9, #aee7c1);
+      color: #053113;
+      border-bottom-right-radius: 4px;
+    }
+
+    .ai .bubble {
+      background: #f5faf5;
+      color: #0c2611;
+      border-bottom-left-radius: 4px;
+      border: 1px solid #e0efe2;
+    }
+
+    .bubble strong {
+      font-weight: 600;
+    }
+
+    .typing {
+      font-style: italic;
+      color: #6c7c6e;
+    }
+
+    .idea-buttons {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .idea-btn {
+      padding: 4px 8px;
+      border-radius: 9999px;
+      border: 1px solid #cfe6d4;
+      background: #ffffff;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+      border-top: 1px solid #e8efe8;
+      background: #fbfffb;
+    }
+
+    .input-row input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 9999px;
+      border: 1px solid #ccd8cc;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .input-row button {
+      padding: 10px 18px;
+      border-radius: 9999px;
+      border: none;
+      background: #2a9144;
+      color: #ffffff;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .input-row button:disabled {
+      opacity: 0.7;
+      cursor: default;
+    }
+
+    .error {
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      color: #8b1a15;
+      background: #ffeae7;
+      border-top: 1px solid #f4c3bb;
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-wrapper">
+    <div class="chat-header">
+      <h1>Eco-Buddy 🌱</h1>
+      <p>Your trash-to-treasure AI on Trashformers.</p>
+      <span class="tagline">Tell me what waste you have. I’ll give you 3 creative ideas.</span>
+    </div>
+
+    <div class="quick-questions">
+      <button class="quick-btn">I have plastic bottles</button>
+      <button class="quick-btn">Old newspapers & cardboard</button>
+      <button class="quick-btn">Broken glass pieces</button>
+      <button class="quick-btn">Old electronics (e-waste)</button>
+      <button class="quick-btn">Empty tin cans</button>
+    </div>
+
+    <div id="chatWindow" class="chat-window"></div>
+
+    <div class="input-row">
+      <input
+        id="userInput"
+        type="text"
+        placeholder="Type here... e.g. 'I have plastic bottles for my garden'"
+      />
+      <button id="sendBtn">Send</button>
+    </div>
+
+    <div id="errorBox" class="error" style="display:none;"></div>
+  </div>
+
+  <script>
+    const chatWindow = document.getElementById("chatWindow");
+    const userInput = document.getElementById("userInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const errorBox = document.getElementById("errorBox");
+    const quickButtons = document.querySelectorAll(".quick-btn");
+
+    let isLoading = false;
+
+    function appendMessage(sender, text) {
+      const row = document.createElement("div");
+      row.className = "msg-row " + sender;
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+
+      bubble.innerHTML = text
+        .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\n/g, "<br>");
+
+      row.appendChild(bubble);
+      chatWindow.appendChild(row);
+      chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    function appendTyping() {
+      const row = document.createElement("div");
+      row.className = "msg-row ai";
+      row.id = "typing-indicator";
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble typing";
+      bubble.textContent = "Eco-Buddy is thinking...";
+      row.appendChild(bubble);
+      chatWindow.appendChild(row);
+      chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    function removeTyping() {
+      const typingRow = document.getElementById("typing-indicator");
+      if (typingRow) typingRow.remove();
+    }
+
+    async function sendMessage(message) {
+      if (!message || !message.trim() || isLoading) return;
+      const clean = message.trim();
+
+      errorBox.style.display = "none";
+      appendMessage("user", clean);
+
+      isLoading = true;
+      sendBtn.disabled = true;
+      appendTyping();
+
+      try {
+        const res = await fetch("http://localhost:5000/api/eco-buddy", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: clean }),
+        });
+
+        removeTyping();
+
+        if (!res.ok) {
+          throw new Error("Server responded with " + res.status);
+        }
+
+        const data = await res.json();
+        const reply = data.reply || "Sorry, I couldn't generate a reply.";
+        appendMessage("ai", reply);
+      } catch (err) {
+        console.error(err);
+        removeTyping();
+        errorBox.textContent =
+          "⚠️ Could not reach Eco-Buddy. Is the Python server running on port 5000?";
+        errorBox.style.display = "block";
+      } finally {
+        isLoading = false;
+        sendBtn.disabled = false;
+      }
+    }
+
+    sendBtn.addEventListener("click", () => {
+      const text = userInput.value;
+      userInput.value = "";
+      sendMessage(text);
+    });
+
+    userInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const text = userInput.value;
+        userInput.value = "";
+        sendMessage(text);
+      }
+    });
+
+    quickButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        sendMessage(btn.textContent);
+      });
+    });
+
+    appendMessage(
+      "ai",
+      "Hi, I'm <strong>Eco-Buddy</strong> 🌱<br>Tell me what waste item you have, and where you want to use it (home, garden, school, decoration, gifting). I'll suggest 3 creative 'Best Out of Waste' ideas!"
+    );
+  </script>
+</body>
+</html>
